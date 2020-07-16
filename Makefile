@@ -12,28 +12,28 @@
 #  or (at your option) any later version.
 
 .PHONY: all
-all: kstatusnotifieritemtest 
+all: steamos-update-notifier 
 
-kstatusnotifieritemtest: moc_kstatusnotifieritemtest.cpp
-kstatusnotifieritemtest: override CXXFLAGS += -fPIC
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt/QtCore
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt/QtWidgets
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt/QtGui
-kstatusnotifieritemtest: override LDLIBS += -lQt5Core
-kstatusnotifieritemtest: override LDLIBS += -lQt5Widgets
-kstatusnotifieritemtest: override LDLIBS += -lQt5Gui
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/KF5/KNotifications
-kstatusnotifieritemtest: override LDLIBS += -lKF5Notifications
+steamos-update-notifier: moc_steamos-update-notifier.cpp
+steamos-update-notifier: override CXXFLAGS += -fPIC
+steamos-update-notifier: override CXXFLAGS += -I /usr/include/qt
+steamos-update-notifier: override CXXFLAGS += -I /usr/include/qt/QtCore
+steamos-update-notifier: override CXXFLAGS += -I /usr/include/qt/QtWidgets
+steamos-update-notifier: override CXXFLAGS += -I /usr/include/qt/QtGui
+steamos-update-notifier: override LDLIBS += -lQt5Core
+steamos-update-notifier: override LDLIBS += -lQt5Widgets
+steamos-update-notifier: override LDLIBS += -lQt5Gui
+steamos-update-notifier: override CXXFLAGS += -I /usr/include/KF5/KNotifications
+steamos-update-notifier: override LDLIBS += -lKF5Notifications
 
 .PHONY: install
 install: PREFIX ?= /usr/local
 install:
-	install -Dm755 kstatusnotifieritemtest $(DESTDIR)$(PREFIX)/bin/kstatusnotifieritemtest
+	install -Dm755 steamos-update-notifier $(DESTDIR)$(PREFIX)/bin/steamos-update-notifier
 
 .PHONY: clean
 clean:
-	rm -f kstatusnotifieritemtest moc_kstatusnotifieritemtest.cpp
+	rm -f steamos-update-notifier moc_steamos-update-notifier.cpp
 
 moc_%.cpp: %.h
 	moc $(DEFINES) $(INCPATH) $< -o $@

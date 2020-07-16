@@ -1,0 +1,42 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1+
+ *
+ * Copyright © 2020 Collabora Ltd.
+ * Copyright © 2020 Valve Corporation.
+ *
+ * This file is part of steamos-update-notifier.
+ *
+ * steamos-update-notifier is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public License as
+ * published by the Free Software Foundation; either version 2.1 of the License,
+ * or (at your option) any later version.
+ *
+ * This file is based on knotifications (tests/kstatusnotifieritemtest.h).
+ *
+ * Copyright 2009 by Marco Martin <notmart@gmail.com>
+ */
+
+#ifndef UPDATESTATUSNOTIFIERITEM_H
+#define UPDATESTATUSNOTIFIERITEM_H
+
+#include <QObject>
+
+class KStatusNotifierItem;
+
+class UpdateStatusNotifierItem : public QObject
+{
+    Q_OBJECT
+
+public:
+    UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray);
+    //~UpdateStatusNotifierItem();
+
+public Q_SLOTS:
+    void setNeedsAttention();
+    void setActive();
+    void setPassive();
+private:
+    KStatusNotifierItem *m_tray;
+};
+
+#endif
