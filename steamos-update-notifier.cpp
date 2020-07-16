@@ -85,7 +85,7 @@ int main(int argc, char **argv)
     tray->setToolTip(QStringLiteral("update-low"), QStringLiteral("SteamOS Update Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
 
     tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for a new version of SteamOS, please wait..."), QStringLiteral("update-none"), 10000);
-    //tray->setStandardActionsEnabled(false);
+    tray->setStandardActionsEnabled(false);
 
     return app.exec();
 }
