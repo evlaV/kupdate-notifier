@@ -84,7 +84,7 @@ int main(int argc, char **argv)
     tray->setToolTip(QStringLiteral("update-low"), QStringLiteral("KUpdate Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
 
     tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for update, please wait..."), QStringLiteral("update-none"), 3000);
-    //tray->setStandardActionsEnabled(false);
+    tray->setStandardActionsEnabled(false);
 
     return app.exec();
 }
