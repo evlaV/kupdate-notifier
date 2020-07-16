@@ -11,28 +11,28 @@
 #  option) any later version.
 
 .PHONY: all
-all: kstatusnotifieritemtest 
+all: kupdate-notifier
 
-kstatusnotifieritemtest: moc_kstatusnotifieritemtest.cpp
-kstatusnotifieritemtest: override CXXFLAGS += -fPIC
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt/QtCore
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt/QtWidgets
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/qt/QtGui
-kstatusnotifieritemtest: override LDLIBS += -lQt5Core
-kstatusnotifieritemtest: override LDLIBS += -lQt5Widgets
-kstatusnotifieritemtest: override LDLIBS += -lQt5Gui
-kstatusnotifieritemtest: override CXXFLAGS += -I /usr/include/KF5/KNotifications
-kstatusnotifieritemtest: override LDLIBS += -lKF5Notifications
+kupdate-notifier: moc_kupdate-notifier.cpp
+kupdate-notifier: override CXXFLAGS += -fPIC
+kupdate-notifier: override CXXFLAGS += -I /usr/include/qt
+kupdate-notifier: override CXXFLAGS += -I /usr/include/qt/QtCore
+kupdate-notifier: override CXXFLAGS += -I /usr/include/qt/QtWidgets
+kupdate-notifier: override CXXFLAGS += -I /usr/include/qt/QtGui
+kupdate-notifier: override LDLIBS += -lQt5Core
+kupdate-notifier: override LDLIBS += -lQt5Widgets
+kupdate-notifier: override LDLIBS += -lQt5Gui
+kupdate-notifier: override CXXFLAGS += -I /usr/include/KF5/KNotifications
+kupdate-notifier: override LDLIBS += -lKF5Notifications
 
 .PHONY: install
 install: PREFIX ?= /usr/local
 install:
-	install -Dm755 kstatusnotifieritemtest $(DESTDIR)$(PREFIX)/bin/kstatusnotifieritemtest
+	install -Dm755 kupdate-notifier $(DESTDIR)$(PREFIX)/bin/kupdate-notifier
 
 .PHONY: clean
 clean:
-	rm -f kstatusnotifieritemtest moc_kstatusnotifieritemtest.cpp
+	rm -f kupdate-notifier moc_kupdate-notifier.cpp
 
 moc_%.cpp: %.h
 	moc $(DEFINES) $(INCPATH) $< -o $@

@@ -1,24 +1,21 @@
-/* This file is part of the KDE libraries
-   Copyright 2009 by Marco Martin <notmart@gmail.com>
+/*
+ * SPDX-License-Identifier: LGPL-2.1+
+ *
+ * Copyright © 2020 Collabora Ltd.
+ *
+ * This file is part of kupdate-notifier.
+ *
+ * kupdate-notifier is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published by the
+ * Free Software Foundation; either version 2.1 of the License, or (at your
+ * option) any later version.
+ *
+ * This file is based on knotifications (tests/kstatusnotifieritemtest.cpp).
+ *
+ * Copyright 2009 by Marco Martin <notmart@gmail.com>
+ */
 
-   This library is free software; you can redistribute it and/or
-   modify it under the terms of the GNU Library General Public
-   License (LGPL) as published by the Free Software Foundation;
-   either version 2 of the License, or (at your option) any later
-   version.
-
-   This library is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-   Library General Public License for more details.
-
-   You should have received a copy of the GNU Library General Public License
-   along with this library; see the file COPYING.LIB.  If not, write to
-   the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
-   Boston, MA 02110-1301, USA.
-*/
-
-#include "kstatusnotifieritemtest.h"
+#include "kupdate-notifier.h"
 
 #include <kstatusnotifieritem.h>
 #include <QLabel>
@@ -29,7 +26,7 @@
 
 #include <QDebug>
 
-KStatusNotifierItemTest::KStatusNotifierItemTest(QObject *parent, KStatusNotifierItem *tray)
+UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray)
     : QObject(parent)
 {
     QMenu *menu = tray->contextMenu();
@@ -43,25 +40,25 @@ KStatusNotifierItemTest::KStatusNotifierItemTest(QObject *parent, KStatusNotifie
     menu->addAction(active);
     menu->addAction(passive);
 
-    connect(needsAttention, &QAction::triggered, this, &KStatusNotifierItemTest::setNeedsAttention);
-    connect(active, &QAction::triggered, this, &KStatusNotifierItemTest::setActive);
-    connect(passive, &QAction::triggered, this, &KStatusNotifierItemTest::setPassive);
+    connect(needsAttention, &QAction::triggered, this, &UpdateStatusNotifierItem::setNeedsAttention);
+    connect(active, &QAction::triggered, this, &UpdateStatusNotifierItem::setActive);
+    connect(passive, &QAction::triggered, this, &UpdateStatusNotifierItem::setPassive);
 }
 
-void KStatusNotifierItemTest::setNeedsAttention()
+void UpdateStatusNotifierItem::setNeedsAttention()
 {
     qDebug() << "Asking for attention";
     m_tray->showMessage(QStringLiteral("message test"), QStringLiteral("Test of the new systemtray notifications wrapper"), QStringLiteral("konqueror"), 3000);
     m_tray->setStatus(KStatusNotifierItem::NeedsAttention);
 }
 
-void KStatusNotifierItemTest::setActive()
+void UpdateStatusNotifierItem::setActive()
 {
     qDebug() << "Systray icon in active state";
     m_tray->setStatus(KStatusNotifierItem::Active);
 }
 
-void KStatusNotifierItemTest::setPassive()
+void UpdateStatusNotifierItem::setPassive()
 {
     qDebug() << "Systray icon in passive state";
     m_tray->setStatus(KStatusNotifierItem::Passive);
@@ -97,7 +94,7 @@ int main(int argc, char **argv)
     for (int x = 0; x < ksniCount; ++x) {
         KStatusNotifierItem *tray = new KStatusNotifierItem(l);
 
-        new KStatusNotifierItemTest(nullptr, tray);
+        new UpdateStatusNotifierItem(nullptr, tray);
 
         tray->setTitle(QStringLiteral("DBus System tray test"));
         tray->setIconByName(iconName);
