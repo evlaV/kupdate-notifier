@@ -49,7 +49,7 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
 void UpdateStatusNotifierItem::setNeedsAttention()
 {
     qDebug() << "Asking for attention";
-    m_tray->showMessage(QStringLiteral("message test"), QStringLiteral("Test of the new systemtray notifications wrapper"), QStringLiteral("konqueror"), 3000);
+    m_tray->showMessage(QStringLiteral("New version of SteamOS"), QStringLiteral("A new version of SteamOS is available!"), QStringLiteral("update-low"), 3000);
     m_tray->setStatus(KStatusNotifierItem::NeedsAttention);
 }
 
@@ -75,7 +75,7 @@ int main(int argc, char **argv)
         QCommandLineParser parser;
         parser.setApplicationDescription(QCoreApplication::translate("main", "KStatusNotifierItemtest"));
         parser.addHelpOption();
-        parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("active-icon"), QCoreApplication::translate("main", "Name of active icon"), QStringLiteral("name"), QStringLiteral("konqueror")));
+        parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("active-icon"), QCoreApplication::translate("main", "Name of active icon"), QStringLiteral("name"), QStringLiteral("update-none")));
         parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("ksni-count"), QCoreApplication::translate("main", "How many instances of KStatusNotifierItem to create"), QStringLiteral("count"), QStringLiteral("1")));
         parser.process(app);
 
@@ -97,20 +97,20 @@ int main(int argc, char **argv)
 
         new UpdateStatusNotifierItem(nullptr, tray);
 
-        tray->setTitle(QStringLiteral("DBus System tray test"));
+        tray->setTitle(QStringLiteral("SteamOS Update Notifier"));
         tray->setIconByName(iconName);
-        //tray->setIconByPixmap(QIcon::fromTheme("konqueror"));
-        //tray->setAttentionIconByName("kmail");
+        //tray->setIconByPixmap(QIcon::fromTheme(iconName));
+        tray->setAttentionIconByName("update-low");
         tray->setOverlayIconByName(QStringLiteral("emblem-important"));
         tray->setStatus(KStatusNotifierItem::Active);
 
-        tray->setToolTipIconByName(QStringLiteral("konqueror"));
-        tray->setToolTipTitle(QStringLiteral("DBus System tray test"));
+        tray->setToolTipIconByName(QStringLiteral("update-low"));
+        tray->setToolTipTitle(QStringLiteral("SteamOS Update"));
         tray->setToolTipSubTitle(QStringLiteral("This is a test of the new systemtray specification"));
 
-        tray->setToolTip(QStringLiteral("konqueror"), QStringLiteral("DBus System tray test #%1").arg(x + 1), QStringLiteral("This is a test of the new systemtray specification"));
+        tray->setToolTip(QStringLiteral("update-low"), QStringLiteral("SteamOS Update Notifier #%1").arg(x + 1), QStringLiteral("This is a test of the new systemtray specification"));
 
-        tray->showMessage(QStringLiteral("message test"), QStringLiteral("Test of the new systemtray notifications wrapper"), QStringLiteral("konqueror"), 3000);
+        tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for a new version of SteamOS, please wait..."), QStringLiteral("update-none"), 10000);
         //tray->setStandardActionsEnabled(false);
     }
 
