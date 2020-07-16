@@ -66,8 +66,7 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
 
-    QLabel *l = new QLabel(QStringLiteral("System Tray Main Window"), nullptr);
-    KStatusNotifierItem *tray = new KStatusNotifierItem(l);
+    KStatusNotifierItem *tray = new KStatusNotifierItem();
 
     new UpdateStatusNotifierItem(nullptr, tray);
 
