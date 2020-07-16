@@ -20,7 +20,7 @@
 
 #include "kstatusnotifieritemtest.h"
 
-#include "kstatusnotifieritem.h"
+#include <kstatusnotifieritem.h>
 #include <QLabel>
 #include <QMenu>
 #include <QApplication>
