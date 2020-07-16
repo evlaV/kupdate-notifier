@@ -22,8 +22,6 @@
 #include <QMenu>
 #include <QApplication>
 
-#include <QCommandLineParser>
-
 #include <QDebug>
 
 UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray)
@@ -68,33 +66,14 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
 
-    QString iconName;
-    {
-        QCommandLineParser parser;
-        parser.setApplicationDescription(QCoreApplication::translate("main", "KStatusNotifierItemtest"));
-        parser.addHelpOption();
-        parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("active-icon"), QCoreApplication::translate("main", "Name of active icon"), QStringLiteral("name"), QStringLiteral("update-none")));
-        parser.process(app);
-
-        if (parser.positionalArguments().count() != 0) {
-            parser.showHelp();
-            return (1);
-        }
-        iconName = parser.value(QStringLiteral("active-icon"));
-    }
-
-    if (!iconName.isEmpty()) {
-        app.setWindowIcon(QIcon::fromTheme(iconName));
-    }
-
     QLabel *l = new QLabel(QStringLiteral("System Tray Main Window"), nullptr);
     KStatusNotifierItem *tray = new KStatusNotifierItem(l);
 
     new UpdateStatusNotifierItem(nullptr, tray);
 
     tray->setTitle(QStringLiteral("KUpdate Notifier"));
-    tray->setIconByName(iconName);
-    //tray->setIconByPixmap(QIcon::fromTheme(iconName));
+    tray->setIconByName("update-none");
+    //tray->setIconByPixmap(QIcon::fromTheme("update-none"));
     tray->setAttentionIconByName("update-low");
     tray->setOverlayIconByName(QStringLiteral("emblem-important"));
     tray->setStatus(KStatusNotifierItem::Active);
