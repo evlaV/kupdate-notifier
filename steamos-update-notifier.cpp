@@ -48,15 +48,9 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
 
     menu->addAction(&m_checkForUpdate);
     menu->addAction(&m_rebootAndUpdate);
-    menu->addAction(needsAttention);
-    menu->addAction(active);
-    menu->addAction(passive);
 
     connect(&m_checkForUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::checkForUpdate);
     connect(&m_rebootAndUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::rebootAndUpdate);
-    connect(needsAttention, &QAction::triggered, this, &UpdateStatusNotifierItem::setNeedsAttention);
-    connect(active, &QAction::triggered, this, &UpdateStatusNotifierItem::setActive);
-    connect(passive, &QAction::triggered, this, &UpdateStatusNotifierItem::setPassive);
 
     m_upToDate = true;
     m_rebootAndUpdate.setDisabled(m_upToDate);
@@ -84,25 +78,6 @@ void UpdateStatusNotifierItem::rebootAndUpdate()
 
     m_checkingForUpdate = false;
     m_process.start("steamos-update", QStringList() << "reboot-and-update");
-}
-
-void UpdateStatusNotifierItem::setNeedsAttention()
-{
-    qDebug() << "Asking for attention";
-    m_tray->showMessage(QStringLiteral("New version of SteamOS"), QStringLiteral("A new version of SteamOS is available!"), QStringLiteral("update-low"), 3000);
-    m_tray->setStatus(KStatusNotifierItem::NeedsAttention);
-}
-
-void UpdateStatusNotifierItem::setActive()
-{
-    qDebug() << "Systray icon in active state";
-    m_tray->setStatus(KStatusNotifierItem::Active);
-}
-
-void UpdateStatusNotifierItem::setPassive()
-{
-    qDebug() << "Systray icon in passive state";
-    m_tray->setStatus(KStatusNotifierItem::Passive);
 }
 
 void UpdateStatusNotifierItem::errorOccurred(QProcess::ProcessError error)
