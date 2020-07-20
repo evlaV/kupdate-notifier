@@ -20,6 +20,9 @@
 #include <kstatusnotifieritem.h>
 #include <QLabel>
 #include <QMenu>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
+#include <QDBusConnection>
 #include <QApplication>
 
 #include <QDebug>
@@ -27,6 +30,7 @@
 UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray)
     : QObject(parent)
     , m_checkForUpdate(QStringLiteral("Check for update"), tray->contextMenu())
+    , m_rebootAndUpdate(QStringLiteral("Reboot and update"), tray->contextMenu())
 {
     QMenu *menu = tray->contextMenu();
     m_tray = tray;
@@ -42,14 +46,19 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
     QAction *passive = new QAction(QStringLiteral("Set passive"), menu);
 
     menu->addAction(&m_checkForUpdate);
+    menu->addAction(&m_rebootAndUpdate);
     menu->addAction(needsAttention);
     menu->addAction(active);
     menu->addAction(passive);
 
     connect(&m_checkForUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::checkForUpdate);
+    connect(&m_rebootAndUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::rebootAndUpdate);
     connect(needsAttention, &QAction::triggered, this, &UpdateStatusNotifierItem::setNeedsAttention);
     connect(active, &QAction::triggered, this, &UpdateStatusNotifierItem::setActive);
     connect(passive, &QAction::triggered, this, &UpdateStatusNotifierItem::setPassive);
+
+    m_upToDate = true;
+    m_rebootAndUpdate.setDisabled(m_upToDate);
 
     m_timer.start(0);
     QObject::connect(&m_timer, SIGNAL(timeout()), this, SLOT(checkForUpdate()));
@@ -58,12 +67,24 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
 void UpdateStatusNotifierItem::checkForUpdate()
 {
     if (m_process.state() != QProcess::NotRunning) {
-        qInfo() << "Cancel checking for update!";
-        m_process.terminate();
+        if (m_checkingForUpdate) {
+            qInfo() << "Cancel checking for update!";
+            m_process.terminate();
+        }
         return;
     }
 
-    m_process.start("kupdate-notifier.action", QStringList());
+    m_checkingForUpdate = true;
+    m_process.start("kupdate-notifier.action", QStringList() << "check-for-update");
+}
+
+void UpdateStatusNotifierItem::rebootAndUpdate()
+{
+    if (m_process.state() != QProcess::NotRunning)
+        return;
+
+    m_checkingForUpdate = false;
+    m_process.start("kupdate-notifier.action", QStringList() << "reboot-and-update");
 }
 
 void UpdateStatusNotifierItem::setNeedsAttention()
@@ -102,12 +123,20 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     if (exitStatus != QProcess::NormalExit || exitCode == 127)
         return;
 
+    if (not m_checkingForUpdate) {
+        if (exitCode == 0)
+            promptReboot();
+        return;
+    }
+
     if (exitCode == 0) {
-        status = KStatusNotifierItem::Active;
+        status = m_upToDate ? KStatusNotifierItem::NeedsAttention : KStatusNotifierItem::Active;
         title = QStringLiteral("Update available");
         message = QStringLiteral("An update is available!");
         icon = QStringLiteral("update-low");
         timeout = 5000;
+        m_upToDate = false;
+        m_rebootAndUpdate.setDisabled(m_upToDate);
     }
 
     QByteArray data = m_process.readAllStandardOutput();
@@ -130,6 +159,12 @@ void UpdateStatusNotifierItem::readyReadStandardError()
 
 void UpdateStatusNotifierItem::started()
 {
+    if (not m_checkingForUpdate) {
+        qInfo() << "Rebooting for update...";
+        m_rebootAndUpdate.setDisabled(true);
+        return;
+    }
+
     qInfo() << "Checking for update...";
     m_tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for update, please wait..."), QStringLiteral("update-none"), 3000);
 }
@@ -137,6 +172,11 @@ void UpdateStatusNotifierItem::started()
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
 {
     qDebug() << "Process has a state changed" << newState;
+    if (not m_checkingForUpdate) {
+        m_rebootAndUpdate.setDisabled(false);
+	return;
+    }
+
     if (newState != QProcess::NotRunning) {
         m_checkForUpdate.setText("Cancel");
         m_timer.stop();
@@ -145,6 +185,15 @@ void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
 
     m_checkForUpdate.setText("Check for update");
     m_timer.start(3600000);
+}
+
+void UpdateStatusNotifierItem::promptReboot() {
+    QDBusConnection::sessionBus().asyncCall(
+        QDBusMessage::createMethodCall(QStringLiteral("org.kde.LogoutPrompt"),
+                                       QStringLiteral("/LogoutPrompt"),
+                                       QStringLiteral("org.kde.LogoutPrompt"),
+                                       QStringLiteral("promptReboot"))
+    );
 }
 
 int main(int argc, char **argv)

@@ -11,6 +11,19 @@
 #  Free Software Foundation; either version 2.1 of the License, or (at your
 #  option) any later version.
 
+set -e
+
+if [[ "$1" == reboot-and-update ]]
+then
+	exec sleep 1
+fi
+
+if [[ "$1" != check-for-update ]]
+then
+	echo "Do nothing!" >&2
+	exit 127
+fi
+
 echo "Request for update..." >&2
 sleep 5
 
