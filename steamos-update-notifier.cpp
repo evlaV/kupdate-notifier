@@ -35,14 +35,17 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
     connect(&m_process, SIGNAL(started()), this, SLOT(started()));
 
+    QAction *checkForUpdate = new QAction(QStringLiteral("Check for update"), menu);
     QAction *needsAttention = new QAction(QStringLiteral("Set needs attention"), menu);
     QAction *active = new QAction(QStringLiteral("Set active"), menu);
     QAction *passive = new QAction(QStringLiteral("Set passive"), menu);
 
+    menu->addAction(checkForUpdate);
     menu->addAction(needsAttention);
     menu->addAction(active);
     menu->addAction(passive);
 
+    connect(checkForUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::checkForUpdate);
     connect(needsAttention, &QAction::triggered, this, &UpdateStatusNotifierItem::setNeedsAttention);
     connect(active, &QAction::triggered, this, &UpdateStatusNotifierItem::setActive);
     connect(passive, &QAction::triggered, this, &UpdateStatusNotifierItem::setPassive);
