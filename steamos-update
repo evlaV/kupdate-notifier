@@ -12,6 +12,14 @@
 #  published by the Free Software Foundation; either version 2.1 of the License,
 #  or (at your option) any later version.
 
+echo "Checking for update..." >&2
 sleep 5
+
+if [[ "${STEAMOS_UPDATE_RC:-0}" -eq 0 ]]
+then
+	echo "Update is available!" >&2
+else
+	echo "System is up-to-date!" >&2
+fi
 
 exit "${STEAMOS_UPDATE_RC:-0}"

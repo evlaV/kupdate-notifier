@@ -36,6 +36,7 @@ public:
 public Q_SLOTS:
     void errorOccurred(QProcess::ProcessError error);
     void finished(int exitCode, QProcess::ExitStatus exitStatus);
+    void readyReadStandardError();
     void started();
     void setNeedsAttention();
     void setActive();
