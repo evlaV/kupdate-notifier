@@ -18,8 +18,11 @@ sleep 5
 if [[ "${STEAMOS_UPDATE_RC:-0}" -eq 0 ]]
 then
 	echo "Update is available!" >&2
+	echo "An update is now available!"
 else
 	echo "System is up-to-date!" >&2
+	echo "System is up-to-date!" >&2
+	echo "The system is already up-to-date!"
 fi
 
 exit "${STEAMOS_UPDATE_RC:-0}"

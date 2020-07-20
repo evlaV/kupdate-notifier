@@ -100,6 +100,11 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         icon = QStringLiteral("update-low");
     }
 
+    QByteArray data = m_process.readAllStandardOutput();
+    QString output = QString(data).trimmed().toLatin1().data();
+    if (output.length() > 0)
+        message = output;
+
     qInfo() << message.toLatin1().data();
     m_tray->setIconByName("update-low");
     m_tray->setStatus(status);
