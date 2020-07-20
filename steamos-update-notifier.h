@@ -36,6 +36,7 @@ public:
 
 public Q_SLOTS:
     void checkForUpdate();
+    void rebootAndUpdate();
     void errorOccurred(QProcess::ProcessError error);
     void finished(int exitCode, QProcess::ExitStatus exitStatus);
     void readyReadStandardError();
@@ -45,9 +46,13 @@ public Q_SLOTS:
     void setActive();
     void setPassive();
 private:
+    void promptReboot();
     KStatusNotifierItem *m_tray;
     QTimer m_timer;
+    bool m_checkingForUpdate;
     QAction m_checkForUpdate;
+    bool m_upToDate;
+    QAction m_rebootAndUpdate;
     QProcess m_process;
 };
 
