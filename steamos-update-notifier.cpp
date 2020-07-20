@@ -31,6 +31,10 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
     QMenu *menu = tray->contextMenu();
     m_tray = tray;
 
+    connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
+    connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
+    connect(&m_process, SIGNAL(started()), this, SLOT(started()));
+
     QAction *needsAttention = new QAction(QStringLiteral("Set needs attention"), menu);
     QAction *active = new QAction(QStringLiteral("Set active"), menu);
     QAction *passive = new QAction(QStringLiteral("Set passive"), menu);
@@ -42,6 +46,11 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
     connect(needsAttention, &QAction::triggered, this, &UpdateStatusNotifierItem::setNeedsAttention);
     connect(active, &QAction::triggered, this, &UpdateStatusNotifierItem::setActive);
     connect(passive, &QAction::triggered, this, &UpdateStatusNotifierItem::setPassive);
+}
+
+void UpdateStatusNotifierItem::checkForUpdate()
+{
+    m_process.start("steamos-update", QStringList());
 }
 
 void UpdateStatusNotifierItem::setNeedsAttention()
@@ -63,20 +72,56 @@ void UpdateStatusNotifierItem::setPassive()
     m_tray->setStatus(KStatusNotifierItem::Passive);
 }
 
+void UpdateStatusNotifierItem::errorOccurred(QProcess::ProcessError error)
+{
+    qWarning() << "An error occured with process!" << error << m_process.errorString();
+}
+
+void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitStatus)
+{
+    KStatusNotifierItem::ItemStatus status = KStatusNotifierItem::Passive;
+    QString title = QStringLiteral("System up-to-date");
+    QString message = QStringLiteral("The system is up-to-date!");
+    QString icon = QStringLiteral("update-none");
+    int timeout = 5000;
+
+    qInfo() << "Process is finished!" << exitCode << exitStatus;
+    if (exitStatus != QProcess::NormalExit || exitCode == 127)
+        return;
+
+    if (exitCode == 0) {
+        status = KStatusNotifierItem::Active;
+        title = QStringLiteral("Update available");
+        message = QStringLiteral("An update is available!");
+        icon = QStringLiteral("update-low");
+    }
+
+    qInfo() << message.toLatin1().data();
+    m_tray->setIconByName("update-low");
+    m_tray->setStatus(status);
+    m_tray->showMessage(title, message, icon, timeout);
+}
+
+void UpdateStatusNotifierItem::started()
+{
+    qInfo() << "Checking for update...";
+    m_tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for a new version of SteamOS, please wait..."), QStringLiteral("update-none"), 5000);
+}
+
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
 
     KStatusNotifierItem *tray = new KStatusNotifierItem();
 
-    new UpdateStatusNotifierItem(nullptr, tray);
+    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, tray);
 
     tray->setTitle(QStringLiteral("SteamOS Update Notifier"));
     tray->setIconByName("update-none");
     //tray->setIconByPixmap(QIcon::fromTheme("update-none"));
     tray->setAttentionIconByName("update-low");
     tray->setOverlayIconByName(QStringLiteral("emblem-important"));
-    tray->setStatus(KStatusNotifierItem::Active);
+    tray->setStatus(KStatusNotifierItem::Passive);
 
     tray->setToolTipIconByName(QStringLiteral("update-low"));
     tray->setToolTipTitle(QStringLiteral("SteamOS Update"));
@@ -84,7 +129,7 @@ int main(int argc, char **argv)
 
     tray->setToolTip(QStringLiteral("update-low"), QStringLiteral("SteamOS Update Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
 
-    tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for a new version of SteamOS, please wait..."), QStringLiteral("update-none"), 10000);
+    item->checkForUpdate();
     tray->setStandardActionsEnabled(false);
 
     return app.exec();

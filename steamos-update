@@ -1,0 +1,17 @@
+#!/bin/bash
+#
+#  SPDX-License-Identifier: LGPL-2.1+
+#
+#  Copyright © 2020 Collabora Ltd.
+#  Copyright © 2020 Valve Corporation.
+#
+#  This file is part of steamos-update-notifier.
+#
+#  steamos-update-notifier is free software; you can redistribute it and/or
+#  modify it under the terms of the GNU Lesser General Public License as
+#  published by the Free Software Foundation; either version 2.1 of the License,
+#  or (at your option) any later version.
+
+sleep 5
+
+exit "${STEAMOS_UPDATE_RC:-0}"
