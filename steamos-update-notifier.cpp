@@ -27,6 +27,7 @@
 
 UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray)
     : QObject(parent)
+    , m_checkForUpdate(QStringLiteral("Check for update"), tray->contextMenu())
 {
     QMenu *menu = tray->contextMenu();
     m_tray = tray;
@@ -35,18 +36,18 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
     connect(&m_process, SIGNAL(readyReadStandardError()), this, SLOT(readyReadStandardError()));
     connect(&m_process, SIGNAL(started()), this, SLOT(started()));
+    connect(&m_process, SIGNAL(stateChanged(QProcess::ProcessState)), this, SLOT(stateChanged(QProcess::ProcessState)));
 
-    QAction *checkForUpdate = new QAction(QStringLiteral("Check for update"), menu);
     QAction *needsAttention = new QAction(QStringLiteral("Set needs attention"), menu);
     QAction *active = new QAction(QStringLiteral("Set active"), menu);
     QAction *passive = new QAction(QStringLiteral("Set passive"), menu);
 
-    menu->addAction(checkForUpdate);
+    menu->addAction(&m_checkForUpdate);
     menu->addAction(needsAttention);
     menu->addAction(active);
     menu->addAction(passive);
 
-    connect(checkForUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::checkForUpdate);
+    connect(&m_checkForUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::checkForUpdate);
     connect(needsAttention, &QAction::triggered, this, &UpdateStatusNotifierItem::setNeedsAttention);
     connect(active, &QAction::triggered, this, &UpdateStatusNotifierItem::setActive);
     connect(passive, &QAction::triggered, this, &UpdateStatusNotifierItem::setPassive);
@@ -54,6 +55,11 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
 
 void UpdateStatusNotifierItem::checkForUpdate()
 {
+    if (m_process.state() != QProcess::NotRunning) {
+        m_process.terminate();
+        return;
+    }
+
     m_process.start("steamos-update", QStringList());
 }
 
@@ -122,6 +128,17 @@ void UpdateStatusNotifierItem::started()
 {
     qInfo() << "Checking for update...";
     m_tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for a new version of SteamOS, please wait..."), QStringLiteral("update-none"), 5000);
+}
+
+void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
+{
+    qDebug() << "Process has a state changed" << newState;
+    if (newState != QProcess::NotRunning) {
+        m_checkForUpdate.setText("Cancel");
+        return;
+    }
+
+    m_checkForUpdate.setText("Check for update");
 }
 
 int main(int argc, char **argv)

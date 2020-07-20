@@ -20,6 +20,7 @@
 #define UPDATESTATUSNOTIFIERITEM_H
 
 #include <QObject>
+#include <QAction>
 #include <QProcess>
 
 class KStatusNotifierItem;
@@ -38,11 +39,13 @@ public Q_SLOTS:
     void finished(int exitCode, QProcess::ExitStatus exitStatus);
     void readyReadStandardError();
     void started();
+    void stateChanged(QProcess::ProcessState newState);
     void setNeedsAttention();
     void setActive();
     void setPassive();
 private:
     KStatusNotifierItem *m_tray;
+    QAction m_checkForUpdate;
     QProcess m_process;
 };
 
