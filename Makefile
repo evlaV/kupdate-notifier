@@ -29,6 +29,7 @@ kupdate-notifier: override LDLIBS += -lKF5Notifications
 install: PREFIX ?= /usr/local
 install:
 	install -Dm755 kupdate-notifier $(DESTDIR)$(PREFIX)/bin/kupdate-notifier
+	install -Dm755 kupdate-notifier.action $(DESTDIR)$(PREFIX)/share/kupdate-notifier/examples/kupdate-notifier.action
 
 .PHONY: clean
 clean:
