@@ -41,9 +41,6 @@ public Q_SLOTS:
     void readyReadStandardError();
     void started();
     void stateChanged(QProcess::ProcessState newState);
-    void setNeedsAttention();
-    void setActive();
-    void setPassive();
 private:
     void promptReboot();
     KStatusNotifierItem *m_tray;
