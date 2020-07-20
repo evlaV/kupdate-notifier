@@ -20,6 +20,7 @@
 #define UPDATESTATUSNOTIFIERITEM_H
 
 #include <QObject>
+#include <QTimer>
 #include <QAction>
 #include <QProcess>
 
@@ -33,8 +34,8 @@ public:
     UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray);
     //~UpdateStatusNotifierItem();
 
-    void checkForUpdate();
 public Q_SLOTS:
+    void checkForUpdate();
     void errorOccurred(QProcess::ProcessError error);
     void finished(int exitCode, QProcess::ExitStatus exitStatus);
     void readyReadStandardError();
@@ -45,6 +46,7 @@ public Q_SLOTS:
     void setPassive();
 private:
     KStatusNotifierItem *m_tray;
+    QTimer m_timer;
     QAction m_checkForUpdate;
     QProcess m_process;
 };
