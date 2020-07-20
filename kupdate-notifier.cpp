@@ -32,6 +32,7 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
 
     connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
+    connect(&m_process, SIGNAL(readyReadStandardError()), this, SLOT(readyReadStandardError()));
     connect(&m_process, SIGNAL(started()), this, SLOT(started()));
 
     QAction *checkForUpdate = new QAction(QStringLiteral("Check for update"), menu);
@@ -103,6 +104,13 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     m_tray->setIconByName(icon);
     m_tray->setStatus(status);
     m_tray->showMessage(title, message, icon, timeout);
+}
+
+void UpdateStatusNotifierItem::readyReadStandardError()
+{
+    qDebug() << "Process is ready to read stderror";
+    QByteArray data = m_process.readAllStandardError();
+    qDebug() << QString(data).trimmed().toLatin1().data();
 }
 
 void UpdateStatusNotifierItem::started()
