@@ -100,6 +100,11 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         timeout = 5000;
     }
 
+    QByteArray data = m_process.readAllStandardOutput();
+    QString output = QString(data).trimmed().toLatin1().data();
+    if (output.length() > 0)
+        message = output;
+
     qInfo() << message.toLatin1().data();
     m_tray->setIconByName(icon);
     m_tray->setStatus(status);
