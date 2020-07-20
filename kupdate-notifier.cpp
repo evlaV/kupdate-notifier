@@ -50,6 +50,9 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotif
     connect(needsAttention, &QAction::triggered, this, &UpdateStatusNotifierItem::setNeedsAttention);
     connect(active, &QAction::triggered, this, &UpdateStatusNotifierItem::setActive);
     connect(passive, &QAction::triggered, this, &UpdateStatusNotifierItem::setPassive);
+
+    m_timer.start(0);
+    QObject::connect(&m_timer, SIGNAL(timeout()), this, SLOT(checkForUpdate()));
 }
 
 void UpdateStatusNotifierItem::checkForUpdate()
@@ -136,10 +139,12 @@ void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
     qDebug() << "Process has a state changed" << newState;
     if (newState != QProcess::NotRunning) {
         m_checkForUpdate.setText("Cancel");
+        m_timer.stop();
         return;
     }
 
     m_checkForUpdate.setText("Check for update");
+    m_timer.start(3600000);
 }
 
 int main(int argc, char **argv)
@@ -163,7 +168,6 @@ int main(int argc, char **argv)
 
     tray->setToolTip(QStringLiteral("update-low"), QStringLiteral("KUpdate Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
 
-    item->checkForUpdate();
     tray->setStandardActionsEnabled(false);
 
     return app.exec();
