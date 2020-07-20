@@ -23,14 +23,16 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDBusConnection>
+#include <QCommandLineParser>
 #include <QApplication>
 
 #include <QDebug>
 
-UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray)
+UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript)
     : QObject(parent)
     , m_checkForUpdate(QStringLiteral("Check for update"), tray->contextMenu())
     , m_rebootAndUpdate(QStringLiteral("Reboot and update"), tray->contextMenu())
+    , m_actionScript(actionScript)
 {
     QMenu *menu = tray->contextMenu();
     m_tray = tray;
@@ -65,7 +67,7 @@ void UpdateStatusNotifierItem::checkForUpdate()
     }
 
     m_checkingForUpdate = true;
-    m_process.start("kupdate-notifier.action", QStringList() << "check-for-update");
+    m_process.start(m_actionScript, QStringList() << "check-for-update");
 }
 
 void UpdateStatusNotifierItem::rebootAndUpdate()
@@ -74,7 +76,7 @@ void UpdateStatusNotifierItem::rebootAndUpdate()
         return;
 
     m_checkingForUpdate = false;
-    m_process.start("kupdate-notifier.action", QStringList() << "reboot-and-update");
+    m_process.start(m_actionScript, QStringList() << "reboot-and-update");
 }
 
 void UpdateStatusNotifierItem::errorOccurred(QProcess::ProcessError error)
@@ -171,9 +173,20 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
 
+    QCommandLineParser parser;
+    parser.setApplicationDescription(QCoreApplication::translate("main", "Update Notifier for the new systemtray specification."));
+    parser.addHelpOption();
+    parser.addPositionalArgument("action-script", QCoreApplication::translate("main", "The action script to run."));
+    parser.process(app);
+
+    if (parser.positionalArguments().count() != 1) {
+        parser.showHelp();
+        return 1;
+    }
+
     KStatusNotifierItem *tray = new KStatusNotifierItem();
 
-    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, tray);
+    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, tray, parser.positionalArguments()[0]);
 
     tray->setTitle(QStringLiteral("KUpdate Notifier"));
     tray->setIconByName("update-none");
