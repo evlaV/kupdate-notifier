@@ -98,9 +98,10 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     QString icon = QStringLiteral("update-none");
     int timeout = 3000;
 
-    qInfo() << "Process is finished!" << exitCode << exitStatus;
-    if (exitStatus != QProcess::NormalExit || exitCode == 127)
+    if (exitStatus != QProcess::NormalExit || exitCode == 127) {
+        qWarning() << "Process has finished not normally!" << exitCode << exitStatus;
         return;
+    }
 
     if (not m_checkingForUpdate) {
         if (exitCode == 0)
@@ -123,7 +124,6 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     if (output.length() > 0)
         message = output;
 
-    qInfo() << message.toLatin1().data();
     m_tray.setIconByName(icon);
     m_tray.setStatus(status);
     m_tray.showMessage(title, message, icon, timeout);
@@ -131,26 +131,22 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
 
 void UpdateStatusNotifierItem::readyReadStandardError()
 {
-    qDebug() << "Process is ready to read stderror";
     QByteArray data = m_process.readAllStandardError();
-    qDebug() << QString(data).trimmed().toLatin1().data();
+    qInfo() << QString(data).trimmed().toLatin1().data();
 }
 
 void UpdateStatusNotifierItem::started()
 {
     if (not m_checkingForUpdate) {
-        qInfo() << "Rebooting for update...";
         m_rebootAndUpdate.setDisabled(true);
         return;
     }
 
-    qInfo() << "Checking for update...";
     m_tray.showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for update, please wait..."), QStringLiteral("update-none"), 3000);
 }
 
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
 {
-    qDebug() << "Process has a state changed" << newState;
     if (not m_checkingForUpdate) {
         m_rebootAndUpdate.setDisabled(false);
 	return;
