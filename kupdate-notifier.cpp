@@ -28,11 +28,12 @@
 
 #include <QDebug>
 
-UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript)
+UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript, int timerMilliSecond)
     : QObject(parent)
     , m_checkForUpdate(QStringLiteral("Check for update"), tray->contextMenu())
     , m_rebootAndUpdate(QStringLiteral("Reboot and update"), tray->contextMenu())
     , m_actionScript(actionScript)
+    , m_timerMilliSecond(timerMilliSecond)
 {
     QMenu *menu = tray->contextMenu();
     m_tray = tray;
@@ -157,7 +158,7 @@ void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
     }
 
     m_checkForUpdate.setText("Check for update");
-    m_timer.start(3600000);
+    m_timer.start(m_timerMilliSecond);
 }
 
 void UpdateStatusNotifierItem::promptReboot() {
@@ -177,16 +178,17 @@ int main(int argc, char **argv)
     parser.setApplicationDescription(QCoreApplication::translate("main", "Update Notifier for the new systemtray specification."));
     parser.addHelpOption();
     parser.addPositionalArgument("action-script", QCoreApplication::translate("main", "The action script to run."));
+    parser.addPositionalArgument("timer-second", QCoreApplication::translate("main", "The periodical timer to check for update."));
     parser.process(app);
 
-    if (parser.positionalArguments().count() != 1) {
+    if (parser.positionalArguments().count() != 2) {
         parser.showHelp();
         return 1;
     }
 
     KStatusNotifierItem *tray = new KStatusNotifierItem();
 
-    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, tray, parser.positionalArguments()[0]);
+    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, tray, parser.positionalArguments()[0], parser.positionalArguments()[1].toInt() * 1000);
 
     tray->setTitle(QStringLiteral("KUpdate Notifier"));
     tray->setIconByName("update-none");

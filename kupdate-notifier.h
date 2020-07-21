@@ -30,7 +30,7 @@ class UpdateStatusNotifierItem : public QObject
     Q_OBJECT
 
 public:
-    UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript);
+    UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript, int timerMilliSecond);
     //~UpdateStatusNotifierItem();
 
 public Q_SLOTS:
@@ -51,6 +51,7 @@ private:
     QAction m_rebootAndUpdate;
     QProcess m_process;
     QString m_actionScript;
+    int m_timerMilliSecond;
 };
 
 #endif
