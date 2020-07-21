@@ -13,27 +13,27 @@
 
 set -e
 
-if [[ "$1" == reboot-and-update ]]
-then
-	exec sleep 1
-fi
+case "$1" in
+check-for-update)
+	echo "Request for update..." >&2
+	sleep 5
 
-if [[ "$1" != check-for-update ]]
-then
+	if [[ "${KUPDATE_NOTIFIER_ACTION_RC:-0}" -eq 0 ]]
+	then
+		echo "Update is available!" >&2
+		echo "An update is now available!"
+	else
+		echo "System is up-to-date!" >&2
+		echo "The system is already up-to-date!"
+	fi
+
+	exit "${KUPDATE_NOTIFIER_ACTION_RC:-0}"
+	;;
+reboot-and-update)
 	echo "Do nothing!" >&2
+	exit 0
+	;;
+*)
+	echo "$1: Invalid argument" >&2
 	exit 127
-fi
-
-echo "Request for update..." >&2
-sleep 5
-
-if [[ "${KUPDATE_NOTIFIER_ACTION_RC:-0}" -eq 0 ]]
-then
-	echo "Update is available!" >&2
-	echo "An update is now available!"
-else
-	echo "System is up-to-date!" >&2
-	echo "The system is already up-to-date!"
-fi
-
-exit "${KUPDATE_NOTIFIER_ACTION_RC:-0}"
+esac
