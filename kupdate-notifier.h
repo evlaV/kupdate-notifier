@@ -31,7 +31,6 @@ class UpdateStatusNotifierItem : public QObject
 
 public:
     UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript, int timerMilliSecond);
-    //~UpdateStatusNotifierItem();
 
 public Q_SLOTS:
     void checkForUpdate();

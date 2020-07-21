@@ -192,7 +192,6 @@ int main(int argc, char **argv)
 
     tray->setTitle(QStringLiteral("KUpdate Notifier"));
     tray->setIconByName("update-none");
-    //tray->setIconByPixmap(QIcon::fromTheme("update-none"));
     tray->setAttentionIconByName("update-low");
     tray->setOverlayIconByName(QStringLiteral("emblem-important"));
     tray->setStatus(KStatusNotifierItem::Passive);
