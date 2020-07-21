@@ -30,7 +30,9 @@ class UpdateStatusNotifierItem : public QObject
     Q_OBJECT
 
 public:
-    UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond);
+    UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond, const QString &title,
+                             const QString &subTitle, const QString &icon, const QString &overlayIcon,
+                             const QString &attentionIcon, const QString &updateAvailableIcon);
 
 public Q_SLOTS:
     void checkForUpdate();
@@ -42,6 +44,7 @@ public Q_SLOTS:
     void stateChanged(QProcess::ProcessState newState);
 private:
     void promptReboot();
+    QString m_updateAvailableIcon;
     KStatusNotifierItem m_tray;
     QTimer m_timer;
     bool m_checkingForUpdate;

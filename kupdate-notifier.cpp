@@ -27,19 +27,23 @@
 
 #include <QDebug>
 
-UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond)
+UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond,
+                                                   const QString &title, const QString &subTitle, const QString &icon,
+                                                   const QString &overlayIcon, const QString &attentionIcon,
+                                                   const QString &updateAvailableIcon)
     : QObject(parent)
+    , m_updateAvailableIcon(updateAvailableIcon)
     , m_checkForUpdate(QStringLiteral("Check for update"), m_tray.contextMenu())
     , m_rebootAndUpdate(QStringLiteral("Reboot and update"), m_tray.contextMenu())
     , m_actionScript(actionScript)
     , m_timerMilliSecond(timerMilliSecond)
 {
-    m_tray.setTitle(QStringLiteral("KUpdate Notifier"));
-    m_tray.setIconByName("update-none");
-    m_tray.setAttentionIconByName("update-high");
-    m_tray.setOverlayIconByName(QStringLiteral("emblem-important"));
+    m_tray.setTitle(title);
+    m_tray.setIconByName(icon);
+    m_tray.setAttentionIconByName(attentionIcon);
+    m_tray.setOverlayIconByName(overlayIcon);
     m_tray.setStatus(KStatusNotifierItem::Passive);
-    m_tray.setToolTip(QStringLiteral("update-low"), QStringLiteral("KUpdate Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
+    m_tray.setToolTip(icon, title, subTitle);
     m_tray.setStandardActionsEnabled(false);
 
     connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
@@ -95,7 +99,7 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     KStatusNotifierItem::ItemStatus status = KStatusNotifierItem::Passive;
     QString title = QStringLiteral("System up-to-date");
     QString message = QStringLiteral("The system is up-to-date!");
-    QString icon = QStringLiteral("update-none");
+    QString icon = m_tray.toolTipIconName();
     int timeout = 3000;
 
     if (exitStatus != QProcess::NormalExit || exitCode == 127) {
@@ -113,7 +117,7 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         status = m_upToDate ? KStatusNotifierItem::NeedsAttention : KStatusNotifierItem::Active;
         title = QStringLiteral("Update available");
         message = QStringLiteral("An update is available!");
-        icon = QStringLiteral("update-low");
+        icon = m_updateAvailableIcon;
         timeout = 5000;
         m_upToDate = false;
         m_rebootAndUpdate.setDisabled(m_upToDate);
@@ -142,7 +146,10 @@ void UpdateStatusNotifierItem::started()
         return;
     }
 
-    m_tray.showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for update, please wait..."), QStringLiteral("update-none"), 3000);
+    m_tray.showMessage(QStringLiteral("Checking for update"),
+                       QStringLiteral("Checking for update, please wait..."),
+                       m_tray.toolTipIconName(),
+                       3000);
 }
 
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
@@ -180,6 +187,30 @@ int main(int argc, char **argv)
     parser.addHelpOption();
     parser.addPositionalArgument("action-script", QCoreApplication::translate("main", "The action script to run."));
     parser.addPositionalArgument("timer-second", QCoreApplication::translate("main", "The periodical timer to check for update."));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("tooltip-title"),
+                                        QCoreApplication::translate("main", "Sets the title for the tooltip."),
+                                        QStringLiteral("title"),
+                                        QStringLiteral("KUpdate Notifier")));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("tooltip-subtitle"),
+                                        QCoreApplication::translate("main", "Sets the subtitle for the tooltip."),
+					QStringLiteral("subtitle"),
+					QStringLiteral("This is a test of the new systemtray specification")));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("icon"),
+                                        QCoreApplication::translate("main", "Sets the main icon for the system tray."),
+                                        QStringLiteral("icon"),
+                                        QStringLiteral("update-none")));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("overlay-icon"),
+                                        QCoreApplication::translate("main", "Sets the icon to used as overlay for the main one."),
+                                        QStringLiteral("icon"),
+                                        QStringLiteral("emblem-important")));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("attention-icon"),
+                                        QCoreApplication::translate("main", "Sets the icon to request attention."),
+                                        QStringLiteral("icon"),
+                                        QStringLiteral("update-high")));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("update-available-icon"),
+                                        QCoreApplication::translate("main", "Sets the main icon for the system tray if an update is available"),
+                                        QStringLiteral("icon"),
+                                        QStringLiteral("update-low")));
     parser.process(app);
 
     if (parser.positionalArguments().count() != 2) {
@@ -187,7 +218,15 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, parser.positionalArguments()[0], parser.positionalArguments()[1].toInt() * 1000);
+    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr,
+                                                                  parser.positionalArguments()[0],
+                                                                  parser.positionalArguments()[1].toInt() * 1000,
+                                                                  parser.value(QStringLiteral("tooltip-title")),
+                                                                  parser.value(QStringLiteral("tooltip-subtitle")),
+                                                                  parser.value(QStringLiteral("icon")),
+                                                                  parser.value(QStringLiteral("overlay-icon")),
+                                                                  parser.value(QStringLiteral("attention-icon")),
+                                                                  parser.value(QStringLiteral("update-available-icon")));
 
     return app.exec();
 }
