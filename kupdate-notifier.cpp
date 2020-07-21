@@ -34,8 +34,6 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
     , m_actionScript(actionScript)
     , m_timerMilliSecond(timerMilliSecond)
 {
-    QMenu *menu = m_tray.contextMenu();
-
     m_tray.setTitle(QStringLiteral("KUpdate Notifier"));
     m_tray.setIconByName("update-none");
     m_tray.setAttentionIconByName("update-high");
@@ -50,6 +48,7 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
     connect(&m_process, SIGNAL(started()), this, SLOT(started()));
     connect(&m_process, SIGNAL(stateChanged(QProcess::ProcessState)), this, SLOT(stateChanged(QProcess::ProcessState)));
 
+    QMenu *menu = m_tray.contextMenu();
     menu->addAction(&m_checkForUpdate);
     menu->addAction(&m_rebootAndUpdate);
 
