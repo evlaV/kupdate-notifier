@@ -18,19 +18,19 @@
 #ifndef UPDATESTATUSNOTIFIERITEM_H
 #define UPDATESTATUSNOTIFIERITEM_H
 
+#include <kstatusnotifieritem.h>
+
 #include <QObject>
 #include <QTimer>
 #include <QAction>
 #include <QProcess>
-
-class KStatusNotifierItem;
 
 class UpdateStatusNotifierItem : public QObject
 {
     Q_OBJECT
 
 public:
-    UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript, int timerMilliSecond);
+    UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond);
 
 public Q_SLOTS:
     void checkForUpdate();
@@ -42,7 +42,7 @@ public Q_SLOTS:
     void stateChanged(QProcess::ProcessState newState);
 private:
     void promptReboot();
-    KStatusNotifierItem *m_tray;
+    KStatusNotifierItem m_tray;
     QTimer m_timer;
     bool m_checkingForUpdate;
     QAction m_checkForUpdate;

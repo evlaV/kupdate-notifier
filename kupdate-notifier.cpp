@@ -17,7 +17,6 @@
 
 #include "kupdate-notifier.h"
 
-#include <kstatusnotifieritem.h>
 #include <QLabel>
 #include <QMenu>
 #include <QDBusMessage>
@@ -28,15 +27,22 @@
 
 #include <QDebug>
 
-UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, KStatusNotifierItem *tray, const QString &actionScript, int timerMilliSecond)
+UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond)
     : QObject(parent)
-    , m_checkForUpdate(QStringLiteral("Check for update"), tray->contextMenu())
-    , m_rebootAndUpdate(QStringLiteral("Reboot and update"), tray->contextMenu())
+    , m_checkForUpdate(QStringLiteral("Check for update"), m_tray.contextMenu())
+    , m_rebootAndUpdate(QStringLiteral("Reboot and update"), m_tray.contextMenu())
     , m_actionScript(actionScript)
     , m_timerMilliSecond(timerMilliSecond)
 {
-    QMenu *menu = tray->contextMenu();
-    m_tray = tray;
+    QMenu *menu = m_tray.contextMenu();
+
+    m_tray.setTitle(QStringLiteral("KUpdate Notifier"));
+    m_tray.setIconByName("update-none");
+    m_tray.setAttentionIconByName("update-high");
+    m_tray.setOverlayIconByName(QStringLiteral("emblem-important"));
+    m_tray.setStatus(KStatusNotifierItem::Passive);
+    m_tray.setToolTip(QStringLiteral("update-low"), QStringLiteral("KUpdate Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
+    m_tray.setStandardActionsEnabled(false);
 
     connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
@@ -119,9 +125,9 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         message = output;
 
     qInfo() << message.toLatin1().data();
-    m_tray->setIconByName(icon);
-    m_tray->setStatus(status);
-    m_tray->showMessage(title, message, icon, timeout);
+    m_tray.setIconByName(icon);
+    m_tray.setStatus(status);
+    m_tray.showMessage(title, message, icon, timeout);
 }
 
 void UpdateStatusNotifierItem::readyReadStandardError()
@@ -140,7 +146,7 @@ void UpdateStatusNotifierItem::started()
     }
 
     qInfo() << "Checking for update...";
-    m_tray->showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for update, please wait..."), QStringLiteral("update-none"), 3000);
+    m_tray.showMessage(QStringLiteral("Checking for update"), QStringLiteral("Checking for update, please wait..."), QStringLiteral("update-none"), 3000);
 }
 
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
@@ -186,19 +192,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    KStatusNotifierItem *tray = new KStatusNotifierItem();
-
-    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, tray, parser.positionalArguments()[0], parser.positionalArguments()[1].toInt() * 1000);
-
-    tray->setTitle(QStringLiteral("KUpdate Notifier"));
-    tray->setIconByName("update-none");
-    tray->setAttentionIconByName("update-low");
-    tray->setOverlayIconByName(QStringLiteral("emblem-important"));
-    tray->setStatus(KStatusNotifierItem::Passive);
-
-    tray->setToolTip(QStringLiteral("update-low"), QStringLiteral("KUpdate Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
-
-    tray->setStandardActionsEnabled(false);
+    UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr, parser.positionalArguments()[0], parser.positionalArguments()[1].toInt() * 1000);
 
     return app.exec();
 }
