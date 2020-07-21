@@ -197,10 +197,6 @@ int main(int argc, char **argv)
     tray->setOverlayIconByName(QStringLiteral("emblem-important"));
     tray->setStatus(KStatusNotifierItem::Passive);
 
-    tray->setToolTipIconByName(QStringLiteral("update-low"));
-    tray->setToolTipTitle(QStringLiteral("KUpdate Notifier"));
-    tray->setToolTipSubTitle(QStringLiteral("This is a test of the new systemtray specification"));
-
     tray->setToolTip(QStringLiteral("update-low"), QStringLiteral("KUpdate Notifier"), QStringLiteral("This is a test of the new systemtray specification"));
 
     tray->setStandardActionsEnabled(false);
