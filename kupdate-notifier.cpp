@@ -33,8 +33,12 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
                                                    const QString &updateAvailableIcon)
     : QObject(parent)
     , m_updateAvailableIcon(updateAvailableIcon)
-    , m_checkForUpdate(QStringLiteral("Check for update"), m_tray.contextMenu())
-    , m_rebootAndUpdate(QStringLiteral("Reboot and update"), m_tray.contextMenu())
+    , m_checkForUpdate(QIcon::fromTheme(QStringLiteral("system-software-update")),
+                       QStringLiteral("Check for update"),
+                       m_tray.contextMenu())
+    , m_rebootAndUpdate(QIcon::fromTheme(QStringLiteral("system-reboot")),
+                        QStringLiteral("Reboot and update"),
+                        m_tray.contextMenu())
     , m_actionScript(actionScript)
     , m_timerMilliSecond(timerMilliSecond)
 {
@@ -45,6 +49,9 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
     m_tray.setStatus(KStatusNotifierItem::Passive);
     m_tray.setToolTip(icon, title, subTitle);
     m_tray.setStandardActionsEnabled(false);
+
+    m_checkForUpdate.setIcon(QIcon::fromTheme(QStringLiteral("system-software-update")));
+    m_rebootAndUpdate.setIcon(QIcon::fromTheme(QStringLiteral("system-reboot")));
 
     connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
@@ -161,11 +168,13 @@ void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
 
     if (newState != QProcess::NotRunning) {
         m_checkForUpdate.setText("Cancel");
+        m_checkForUpdate.setIcon(QIcon::fromTheme(QStringLiteral("process-stop")));
         m_timer.stop();
         return;
     }
 
     m_checkForUpdate.setText("Check for update");
+    m_checkForUpdate.setIcon(QIcon::fromTheme(QStringLiteral("system-software-update")));
     m_timer.start(m_timerMilliSecond);
 }
 
