@@ -32,6 +32,7 @@ install: PREFIX ?= /usr/local
 install:
 	install -Dm755 kupdate-notifier $(DESTDIR)$(PREFIX)/bin/kupdate-notifier
 	install -Dm755 kupdate-notifier.action $(DESTDIR)$(PREFIX)/share/kupdate-notifier/examples/kupdate-notifier.action
+	install -Dm644 kupdate-notifier.service $(DESTDIR)$(PREFIX)/share/kupdate-notifier/examples/kupdate-notifier.service
 	completionsdir=$${BASHCOMPLETIONSDIR:-$$(pkg-config --define-variable=prefix=$(PREFIX) \
 	                             --variable=completionsdir \
 	                             bash-completion)}; \

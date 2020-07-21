@@ -1,0 +1,21 @@
+#
+#  SPDX-License-Identifier: LGPL-2.1+
+#
+#  Copyright © 2020 Collabora Ltd.
+#
+#  This file is part of kupdate-notifier.
+#
+#  kupdate-notifier is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by the
+#  Free Software Foundation; either version 2.1 of the License, or (at your
+#  option) any later version.
+#
+
+[Unit]
+Description=Update Notifier for the new systemtray specification
+
+[Service]
+ExecStart=/usr/bin/kupdate-notifier /usr/share/kupdate-notifier/examples/kupdate-notifier.action 3600
+
+[Install]
+WantedBy=default.target
