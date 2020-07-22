@@ -152,11 +152,6 @@ void UpdateStatusNotifierItem::started()
         m_rebootAndUpdate.setDisabled(true);
         return;
     }
-
-    m_tray.showMessage(QStringLiteral("Checking for update"),
-                       QStringLiteral("Checking for update, please wait..."),
-                       m_tray.toolTipIconName(),
-                       3000);
 }
 
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
