@@ -69,8 +69,18 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
     m_upToDate = true;
     m_rebootAndUpdate.setDisabled(m_upToDate);
 
+    m_scheduledCheckForUpdate = false;
     m_timer.start(0);
-    QObject::connect(&m_timer, SIGNAL(timeout()), this, SLOT(checkForUpdate()));
+    QObject::connect(&m_timer, SIGNAL(timeout()), this, SLOT(timeout()));
+}
+
+void UpdateStatusNotifierItem::timeout()
+{
+    if (m_process.state() != QProcess::NotRunning)
+        return;
+
+    m_scheduledCheckForUpdate = true;
+    checkForUpdate();
 }
 
 void UpdateStatusNotifierItem::checkForUpdate()
@@ -137,7 +147,9 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
 
     m_tray.setIconByName(icon);
     m_tray.setStatus(status);
-    m_tray.showMessage(title, message, icon, timeout);
+    if (exitCode == 0 or not m_scheduledCheckForUpdate)
+        m_tray.showMessage(title, message, icon, timeout);
+    m_scheduledCheckForUpdate = false;
 }
 
 void UpdateStatusNotifierItem::readyReadStandardError()

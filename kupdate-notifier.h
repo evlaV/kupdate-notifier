@@ -35,6 +35,7 @@ public:
                              const QString &attentionIcon, const QString &updateAvailableIcon);
 
 public Q_SLOTS:
+    void timeout();
     void checkForUpdate();
     void rebootAndUpdate();
     void errorOccurred(QProcess::ProcessError error);
@@ -46,6 +47,7 @@ private:
     void promptReboot();
     QString m_updateAvailableIcon;
     KStatusNotifierItem m_tray;
+    bool m_scheduledCheckForUpdate;
     QTimer m_timer;
     bool m_checkingForUpdate;
     QAction m_checkForUpdate;
