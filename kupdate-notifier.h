@@ -31,7 +31,7 @@ class UpdateStatusNotifierItem : public QObject
 
 public:
     UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond, bool onlineUpdates,
-                             const QString &title, const QString &subTitle, const QString &icon,
+                             bool offlineUpdates, const QString &title, const QString &subTitle, const QString &icon,
                              const QString &overlayIcon, const QString &attentionIcon,
                              const QString &updateAvailableIcon);
 
@@ -39,7 +39,7 @@ public Q_SLOTS:
     void timeout();
     void checkForUpdate();
     void onlineUpdates();
-    void rebootAndUpdate();
+    void offlineUpdates();
     void errorOccurred(QProcess::ProcessError error);
     void finished(int exitCode, QProcess::ExitStatus exitStatus);
     void readyReadStandardError();
@@ -56,7 +56,7 @@ private:
     bool m_upToDate;
     bool m_promptReboot;
     QAction m_onlineUpdates;
-    QAction m_rebootAndUpdate;
+    QAction m_offlineUpdates;
     QProcess m_process;
     QString m_actionScript;
     int m_timerMilliSecond;
