@@ -121,6 +121,7 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
 
     if (exitStatus != QProcess::NormalExit || exitCode == 127) {
         qWarning() << "Process has finished not normally!" << exitCode << exitStatus;
+        m_rebootAndUpdate.setDisabled(m_upToDate);
         return;
     }
 
@@ -136,8 +137,6 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         message = QStringLiteral("An update is available!");
         icon = m_updateAvailableIcon;
         timeout = 5000;
-        m_upToDate = false;
-        m_rebootAndUpdate.setDisabled(m_upToDate);
     }
 
     QByteArray data = m_process.readAllStandardOutput();
@@ -150,6 +149,8 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     if (exitCode == 0 or not m_scheduledCheckForUpdate)
         m_tray.showMessage(title, message, icon, timeout);
     m_scheduledCheckForUpdate = false;
+    m_upToDate = exitCode != 0;
+    m_rebootAndUpdate.setDisabled(m_upToDate);
 }
 
 void UpdateStatusNotifierItem::readyReadStandardError()
