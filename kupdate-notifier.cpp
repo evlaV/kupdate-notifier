@@ -28,14 +28,17 @@
 #include <QDebug>
 
 UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond,
-                                                   const QString &title, const QString &subTitle, const QString &icon,
-                                                   const QString &overlayIcon, const QString &attentionIcon,
-                                                   const QString &updateAvailableIcon)
+                                                   bool onlineUpdates, const QString &title, const QString &subTitle,
+                                                   const QString &icon, const QString &overlayIcon,
+                                                   const QString &attentionIcon, const QString &updateAvailableIcon)
     : QObject(parent)
     , m_updateAvailableIcon(updateAvailableIcon)
     , m_checkForUpdate(QIcon::fromTheme(QStringLiteral("system-software-update")),
                        QStringLiteral("Check for update"),
                        m_tray.contextMenu())
+    , m_onlineUpdates(QIcon::fromTheme(QStringLiteral("update-none")),
+                      QStringLiteral("Update now"),
+                      m_tray.contextMenu())
     , m_rebootAndUpdate(QIcon::fromTheme(QStringLiteral("system-reboot")),
                         QStringLiteral("Reboot and update"),
                         m_tray.contextMenu())
@@ -51,6 +54,7 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
     m_tray.setStandardActionsEnabled(false);
 
     m_checkForUpdate.setIcon(QIcon::fromTheme(QStringLiteral("system-software-update")));
+    m_onlineUpdates.setIcon(QIcon::fromTheme(QStringLiteral("update-none")));
     m_rebootAndUpdate.setIcon(QIcon::fromTheme(QStringLiteral("system-reboot")));
 
     connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
@@ -61,12 +65,16 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
 
     QMenu *menu = m_tray.contextMenu();
     menu->addAction(&m_checkForUpdate);
+    if (onlineUpdates)
+        menu->addAction(&m_onlineUpdates);
     menu->addAction(&m_rebootAndUpdate);
 
     connect(&m_checkForUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::checkForUpdate);
+    connect(&m_onlineUpdates, &QAction::triggered, this, &UpdateStatusNotifierItem::onlineUpdates);
     connect(&m_rebootAndUpdate, &QAction::triggered, this, &UpdateStatusNotifierItem::rebootAndUpdate);
 
     m_upToDate = true;
+    m_onlineUpdates.setDisabled(m_upToDate);
     m_rebootAndUpdate.setDisabled(m_upToDate);
 
     m_scheduledCheckForUpdate = false;
@@ -97,12 +105,23 @@ void UpdateStatusNotifierItem::checkForUpdate()
     m_process.start(m_actionScript, QStringList() << "check-for-update");
 }
 
+void UpdateStatusNotifierItem::onlineUpdates()
+{
+    if (m_process.state() != QProcess::NotRunning)
+        return;
+
+    m_checkingForUpdate = false;
+    m_promptReboot = false;
+    m_process.start(m_actionScript, QStringList() << "online-updates");
+}
+
 void UpdateStatusNotifierItem::rebootAndUpdate()
 {
     if (m_process.state() != QProcess::NotRunning)
         return;
 
     m_checkingForUpdate = false;
+    m_promptReboot = true;
     m_process.start(m_actionScript, QStringList() << "reboot-and-update");
 }
 
@@ -121,12 +140,23 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
 
     if (exitStatus != QProcess::NormalExit || exitCode == 127) {
         qWarning() << "Process has finished not normally!" << exitCode << exitStatus;
+        m_onlineUpdates.setDisabled(m_upToDate);
         m_rebootAndUpdate.setDisabled(m_upToDate);
         return;
     }
 
     if (not m_checkingForUpdate) {
-        if (exitCode == 0)
+        if (not m_promptReboot and exitCode == 0) {
+            m_upToDate = true;
+            m_onlineUpdates.setIcon(QIcon::fromTheme(QStringLiteral("update-none")));
+            m_onlineUpdates.setDisabled(m_upToDate);
+            m_onlineUpdates.setText(QString("Update completed!"));
+            m_rebootAndUpdate.setDisabled(m_upToDate);
+        } else {
+            m_onlineUpdates.setText(QString("Update failed!"));
+        }
+
+        if (m_promptReboot and exitCode == 0)
             promptReboot();
         return;
     }
@@ -150,18 +180,27 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         m_tray.showMessage(title, message, icon, timeout);
     m_scheduledCheckForUpdate = false;
     m_upToDate = exitCode != 0;
+    m_onlineUpdates.setIcon(QIcon::fromTheme(QStringLiteral("update-low")));
+    m_onlineUpdates.setDisabled(m_upToDate);
+    m_onlineUpdates.setText(QStringLiteral("Update now"));
     m_rebootAndUpdate.setDisabled(m_upToDate);
 }
 
 void UpdateStatusNotifierItem::readyReadStandardError()
 {
     QByteArray data = m_process.readAllStandardError();
-    qInfo() << QString(data).trimmed().toLatin1().data();
+    QString output = QString(data).trimmed().toLatin1().data();
+    qInfo() << output;
+    if (m_checkingForUpdate or m_promptReboot)
+        return;
+
+    m_onlineUpdates.setText(QString("Update in progress... ") + output);
 }
 
 void UpdateStatusNotifierItem::started()
 {
     if (not m_checkingForUpdate) {
+        m_onlineUpdates.setDisabled(true);
         m_rebootAndUpdate.setDisabled(true);
         return;
     }
@@ -170,6 +209,11 @@ void UpdateStatusNotifierItem::started()
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
 {
     if (not m_checkingForUpdate) {
+        if (newState == QProcess::NotRunning)
+            m_onlineUpdates.setText("Online update");
+        else
+            m_onlineUpdates.setText(QString("Update started..."));
+        m_onlineUpdates.setDisabled(false);
         m_rebootAndUpdate.setDisabled(false);
 	return;
     }
@@ -204,6 +248,8 @@ int main(int argc, char **argv)
     parser.addHelpOption();
     parser.addPositionalArgument("action-script", QCoreApplication::translate("main", "The action script to run."));
     parser.addPositionalArgument("timer-second", QCoreApplication::translate("main", "The periodical timer to check for update."));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("online-updates"),
+                                        QCoreApplication::translate("main", "Enable online-updates.")));
     parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("tooltip-title"),
                                         QCoreApplication::translate("main", "Sets the title for the tooltip."),
                                         QStringLiteral("title"),
@@ -238,6 +284,7 @@ int main(int argc, char **argv)
     UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr,
                                                                   parser.positionalArguments()[0],
                                                                   parser.positionalArguments()[1].toInt() * 1000,
+                                                                  parser.isSet(QStringLiteral("online-updates")),
                                                                   parser.value(QStringLiteral("tooltip-title")),
                                                                   parser.value(QStringLiteral("tooltip-subtitle")),
                                                                   parser.value(QStringLiteral("icon")),
