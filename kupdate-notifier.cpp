@@ -104,7 +104,7 @@ void UpdateStatusNotifierItem::checkForUpdate()
     }
 
     m_checkingForUpdate = true;
-    m_process.start(m_actionScript, QStringList() << "check-for-update");
+    m_process.start(m_actionScript, QStringList() << "has-updates");
 }
 
 void UpdateStatusNotifierItem::onlineUpdates()
