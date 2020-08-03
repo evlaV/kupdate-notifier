@@ -217,7 +217,7 @@ void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
             m_onlineUpdates.setText(QString("Update started..."));
         m_onlineUpdates.setDisabled(false);
         m_offlineUpdates.setDisabled(false);
-	return;
+        return;
     }
 
     if (newState != QProcess::NotRunning) {
@@ -260,8 +260,8 @@ int main(int argc, char **argv)
                                         QStringLiteral("KUpdate Notifier")));
     parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("tooltip-subtitle"),
                                         QCoreApplication::translate("main", "Sets the subtitle for the tooltip."),
-					QStringLiteral("subtitle"),
-					QStringLiteral("This is a test of the new systemtray specification")));
+                                        QStringLiteral("subtitle"),
+                                        QStringLiteral("This is a test of the new systemtray specification")));
     parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("icon"),
                                         QCoreApplication::translate("main", "Sets the main icon for the system tray."),
                                         QStringLiteral("icon"),
