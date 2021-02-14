@@ -196,7 +196,7 @@ void UpdateStatusNotifierItem::readyReadStandardOutput()
 	return;
 
     qInfo() << output;
-    m_tray.showMessage(title, output, icon, timeout);
+    m_onlineUpdates.setText(output);
 }
 
 void UpdateStatusNotifierItem::started()
