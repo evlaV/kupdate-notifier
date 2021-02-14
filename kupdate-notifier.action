@@ -31,6 +31,15 @@ offline-updates)
 	echo "Restart the system to update!"
 	exit 0
 	;;
+online-updates)
+	for i in $(seq 0 10 100)
+	do
+		echo "Updating in progress $i%..."
+		sleep 1
+	done
+	echo "The system is updated!"
+	exit 0
+	;;
 *)
 	echo "$1: Invalid argument" >&2
 	exit 127
