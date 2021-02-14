@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1+
  *
- * Copyright © 2020 Collabora Ltd.
+ * Copyright © 2020-2021 Collabora Ltd.
  *
  * This file is part of kupdate-notifier.
  *
@@ -60,7 +60,7 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
 
     connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
-    connect(&m_process, SIGNAL(readyReadStandardError()), this, SLOT(readyReadStandardError()));
+    connect(&m_process, SIGNAL(readyReadStandardOutput()), this, SLOT(readyReadStandardOutput()));
     connect(&m_process, SIGNAL(started()), this, SLOT(started()));
     connect(&m_process, SIGNAL(stateChanged(QProcess::ProcessState)), this, SLOT(stateChanged(QProcess::ProcessState)));
 
@@ -188,15 +188,15 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     m_offlineUpdates.setDisabled(m_upToDate);
 }
 
-void UpdateStatusNotifierItem::readyReadStandardError()
+void UpdateStatusNotifierItem::readyReadStandardOutput()
 {
-    QByteArray data = m_process.readAllStandardError();
+    QByteArray data = m_process.readAllStandardOutput();
     QString output = QString(data).trimmed().toLatin1().data();
-    qInfo() << output;
-    if (m_checkingForUpdate or m_promptReboot)
-        return;
+    if (output.length() <= 0)
+	return;
 
-    m_onlineUpdates.setText(QString("Update in progress... ") + output);
+    qInfo() << output;
+    message = output;
 }
 
 void UpdateStatusNotifierItem::started()

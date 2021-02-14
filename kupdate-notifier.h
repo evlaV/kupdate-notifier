@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1+
  *
- * Copyright © 2020 Collabora Ltd.
+ * Copyright © 2020-2021 Collabora Ltd.
  *
  * This file is part of kupdate-notifier.
  *
@@ -42,7 +42,7 @@ public Q_SLOTS:
     void offlineUpdates();
     void errorOccurred(QProcess::ProcessError error);
     void finished(int exitCode, QProcess::ExitStatus exitStatus);
-    void readyReadStandardError();
+    void readyReadStandardOutput();
     void started();
     void stateChanged(QProcess::ProcessState newState);
 private:
