@@ -15,20 +15,20 @@ set -e
 
 case "$1" in
 check-for-update)
-	echo "Request for update..."
+	echo "Checking for updates..."
 	sleep 5
 
 	if [[ "${KUPDATE_NOTIFIER_ACTION_RC:-0}" -eq 0 ]]
 	then
-		echo "An update is now available!"
+		echo "Updates are available!"
 	else
-		echo "The system is already up-to-date!"
+		echo "The system is up-to-date!"
 	fi
 
 	exit "${KUPDATE_NOTIFIER_ACTION_RC:-0}"
 	;;
 offline-updates)
-	echo "Do nothing!"
+	echo "Restart the system to update!"
 	exit 0
 	;;
 *)
