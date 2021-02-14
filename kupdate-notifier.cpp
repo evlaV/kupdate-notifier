@@ -61,6 +61,7 @@ UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QStrin
     connect(&m_process, QOverload<QProcess::ProcessError>::of(&QProcess::errorOccurred), this, &UpdateStatusNotifierItem::errorOccurred);
     connect(&m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &UpdateStatusNotifierItem::finished);
     connect(&m_process, SIGNAL(readyReadStandardOutput()), this, SLOT(readyReadStandardOutput()));
+    connect(&m_process, SIGNAL(readyReadStandardError()), this, SLOT(readyReadStandardError()));
     connect(&m_process, SIGNAL(started()), this, SLOT(started()));
     connect(&m_process, SIGNAL(stateChanged(QProcess::ProcessState)), this, SLOT(stateChanged(QProcess::ProcessState)));
 
@@ -192,11 +193,18 @@ void UpdateStatusNotifierItem::readyReadStandardOutput()
 {
     QByteArray data = m_process.readAllStandardOutput();
     QString output = QString(data).trimmed().toLatin1().data();
+    qInfo() << output;
     if (output.length() <= 0)
 	return;
 
-    qInfo() << output;
     m_onlineUpdates.setText(output);
+}
+
+void UpdateStatusNotifierItem::readyReadStandardError()
+{
+    QByteArray data = m_process.readAllStandardError();
+    QString output = QString(data).trimmed().toLatin1().data();
+    qInfo() << output;
 }
 
 void UpdateStatusNotifierItem::started()
