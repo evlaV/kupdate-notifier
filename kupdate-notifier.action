@@ -2,7 +2,7 @@
 #
 #  SPDX-License-Identifier: LGPL-2.1+
 #
-#  Copyright © 2020 Collabora Ltd.
+#  Copyright © 2020-2021 Collabora Ltd.
 #
 #  This file is part of kupdate-notifier.
 #
@@ -29,7 +29,7 @@ check-for-update)
 
 	exit "${KUPDATE_NOTIFIER_ACTION_RC:-0}"
 	;;
-reboot-and-update)
+offline-updates)
 	echo "Do nothing!" >&2
 	exit 0
 	;;
