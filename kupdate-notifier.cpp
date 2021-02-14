@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1+
  *
- * Copyright © 2020 Collabora Ltd.
+ * Copyright © 2020-2021 Collabora Ltd.
  *
  * This file is part of kupdate-notifier.
  *
@@ -151,7 +151,7 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         if (not m_promptReboot and exitCode == 0) {
             m_upToDate = true;
             m_onlineUpdates.setIcon(QIcon::fromTheme(QStringLiteral("update-none")));
-            m_onlineUpdates.setText(QString("Update completed!"));
+            m_onlineUpdates.setDisabled(m_upToDate);
             m_onlineUpdates.setText(QString("Update completed!"));
             m_offlineUpdates.setDisabled(m_upToDate);
         } else {
