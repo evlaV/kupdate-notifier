@@ -50,6 +50,7 @@ private:
     void promptReboot();
     QString m_updateAvailableIcon;
     KStatusNotifierItem m_tray;
+    QString m_output;
     bool m_scheduledCheckForUpdates;
     QTimer m_timer;
     bool m_checkingForUpdates;

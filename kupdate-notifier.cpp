@@ -175,10 +175,10 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
         timeout = 5000;
     }
 
-    QByteArray data = m_process.readAllStandardOutput();
-    QString output = QString(data).trimmed().toLatin1().data();
-    if (output.length() > 0)
-        message = output;
+    if (m_output.length() > 0) {
+        message = m_output;
+        m_output.clear();
+    }
 
     m_tray.setIconByName(icon);
     m_tray.setStatus(status);
@@ -197,8 +197,13 @@ void UpdateStatusNotifierItem::readyReadStandardOutput()
     QByteArray data = m_process.readAllStandardOutput();
     QString output = QString(data).trimmed().toLatin1().data();
     qInfo() << qPrintable(output);
-    if (m_checkingForUpdates or m_promptReboot)
+    if (m_promptReboot)
         return;
+
+    if (m_checkingForUpdates) {
+        m_output = output;
+        return;
+    }
 
     m_onlineUpdates.setText(QString("Update in progress... ") + output);
 }
