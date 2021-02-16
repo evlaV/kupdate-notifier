@@ -101,7 +101,7 @@ void UpdateStatusNotifierItem::checkForUpdate()
 {
     if (m_process.state() != QProcess::NotRunning) {
         if (m_checkingForUpdate) {
-            qInfo() << "Cancel checking for update!";
+            qInfo() << "Cancel checking for update...";
             m_process.terminate();
         }
         return;
