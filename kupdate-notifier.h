@@ -37,7 +37,7 @@ public:
 
 public Q_SLOTS:
     void timeout();
-    void checkForUpdate();
+    void checkForUpdates();
     void onlineUpdates();
     void offlineUpdates();
     void errorOccurred(QProcess::ProcessError error);
@@ -50,10 +50,10 @@ private:
     void promptReboot();
     QString m_updateAvailableIcon;
     KStatusNotifierItem m_tray;
-    bool m_scheduledCheckForUpdate;
+    bool m_scheduledCheckForUpdates;
     QTimer m_timer;
-    bool m_checkingForUpdate;
-    QAction m_checkForUpdate;
+    bool m_checkingForUpdates;
+    QAction m_checkForUpdates;
     bool m_upToDate;
     bool m_promptReboot;
     QAction m_onlineUpdates;
