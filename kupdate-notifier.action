@@ -14,7 +14,7 @@
 set -e
 
 case "$1" in
-check-for-update)
+has-updates)
 	echo "Checking for updates..."
 	sleep 5
 
