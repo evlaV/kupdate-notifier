@@ -193,7 +193,7 @@ void UpdateStatusNotifierItem::readyReadStandardOutput()
 {
     QByteArray data = m_process.readAllStandardOutput();
     QString output = QString(data).trimmed().toLatin1().data();
-    qInfo() << output;
+    qInfo() << qPrintable(output);
     if (m_checkingForUpdate or m_promptReboot)
         return;
 
@@ -204,7 +204,7 @@ void UpdateStatusNotifierItem::readyReadStandardError()
 {
     QByteArray data = m_process.readAllStandardError();
     QString output = QString(data).trimmed().toLatin1().data();
-    qInfo() << output;
+    qInfo() << qPrintable(output);
 }
 
 void UpdateStatusNotifierItem::started()
