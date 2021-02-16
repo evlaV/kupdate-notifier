@@ -27,6 +27,9 @@
 
 #include <QDebug>
 
+#include <KConfig>
+#include <KConfigGroup>
+
 UpdateStatusNotifierItem::UpdateStatusNotifierItem(QObject *parent, const QString &actionScript, int timerMilliSecond,
                                                    bool onlineUpdates, bool offlineUpdates, const QString &title,
                                                    const QString &subTitle, const QString &icon,
@@ -256,12 +259,16 @@ int main(int argc, char **argv)
     QCommandLineParser parser;
     parser.setApplicationDescription(QCoreApplication::translate("main", "Update Notifier for the new systemtray specification."));
     parser.addHelpOption();
-    parser.addPositionalArgument("action-script", QCoreApplication::translate("main", "The action script to run."));
-    parser.addPositionalArgument("timer-second", QCoreApplication::translate("main", "The periodical timer to check for update."));
+    parser.addPositionalArgument("[action-script]", QCoreApplication::translate("main", "The action script to run."));
+    parser.addPositionalArgument("[timer-second]", QCoreApplication::translate("main", "The periodical timer to check for update."));
     parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("online-updates"),
                                         QCoreApplication::translate("main", "Enable online-updates.")));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("no-online-updates"),
+                                        QCoreApplication::translate("main", "Disable online-updates.")));
     parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("offline-updates"),
                                         QCoreApplication::translate("main", "Enable offline-updates.")));
+    parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("no-offline-updates"),
+                                        QCoreApplication::translate("main", "Disable offline-updates.")));
     parser.addOption(QCommandLineOption(QStringList() << QStringLiteral("tooltip-title"),
                                         QCoreApplication::translate("main", "Sets the title for the tooltip."),
                                         QStringLiteral("title"),
@@ -288,22 +295,75 @@ int main(int argc, char **argv)
                                         QStringLiteral("update-low")));
     parser.process(app);
 
-    if (parser.positionalArguments().count() != 2) {
-        parser.showHelp();
-        return 1;
-    }
+    KConfig config(QStringLiteral("kupdatenotifierrc"), KConfig::SimpleConfig);
+    KConfigGroup group = config.group("General");
+
+    QString actionScript = group.readEntry<QString>(QStringLiteral("ActionScript"),
+                                                    QStringLiteral("kupdate-notifier.action"));
+    int timerSecond = group.readEntry<int>(QStringLiteral("TimerSecond"),
+                                           3600);
+    bool onlineUpdates = group.readEntry<bool>(QStringLiteral("OnlineUpdates"),
+                                               false);
+    bool offlineUpdates = group.readEntry<bool>(QStringLiteral("OfflineUpdates"),
+                                                false);
+    QString toolTipTitle = group.readEntry<QString>(QStringLiteral("ToolTipTitle"),
+                                                    QStringLiteral("KUpdate Notifier"));
+    QString toolTipSubTitle = group.readEntry<QString>(QStringLiteral("ToolTipSubTitle"),
+                                                       QStringLiteral("This is a test of the new systemtray specification"));
+    QString icon = group.readEntry<QString>(QStringLiteral("Icon"),
+                                            QStringLiteral("update-none"));
+    QString overlayIcon = group.readEntry<QString>(QStringLiteral("OverlayIcon"),
+                                                   QStringLiteral("emblem-important"));
+    QString attentionIcon = group.readEntry<QString>(QStringLiteral("AttentionIcon"),
+                                                     QStringLiteral("update-high"));
+    QString updateAvailableIcon = group.readEntry<QString>(QStringLiteral("UpdateAvailableIcon"),
+                                                           QStringLiteral("update-low"));
+
+    if (parser.isSet(QStringLiteral("online-updates")))
+        onlineUpdates = true;
+    else if (parser.isSet(QStringLiteral("no-online-updates")))
+        onlineUpdates = false;
+
+    if (parser.isSet(QStringLiteral("offline-updates")))
+        offlineUpdates = true;
+    else if (parser.isSet(QStringLiteral("no-offline-updates")))
+        offlineUpdates = false;
+
+    if (parser.isSet(QStringLiteral("tooltip-title")))
+        toolTipTitle = parser.value(QStringLiteral("tooltip-title"));
+
+    if (parser.isSet(QStringLiteral("tooltip-subtitle")))
+        toolTipSubTitle = parser.value(QStringLiteral("tooltip-subtitle"));
+
+    if (parser.isSet(QStringLiteral("icon")))
+        icon = parser.value(QStringLiteral("icon"));
+
+    if (parser.isSet(QStringLiteral("overlay-icon")))
+        overlayIcon = parser.value(QStringLiteral("overlay-icon"));
+
+    if (parser.isSet(QStringLiteral("attention-icon")))
+        attentionIcon = parser.value(QStringLiteral("attention-icon"));
+
+    if (parser.isSet(QStringLiteral("update-available-icon")))
+        updateAvailableIcon = parser.value(QStringLiteral("update-available-icon"));
+
+    if (parser.positionalArguments().count() > 0)
+        actionScript = parser.positionalArguments()[0];
+
+    if (parser.positionalArguments().count() > 1)
+        timerSecond = parser.positionalArguments()[1].toInt();
 
     UpdateStatusNotifierItem *item = new UpdateStatusNotifierItem(nullptr,
-                                                                  parser.positionalArguments()[0],
-                                                                  parser.positionalArguments()[1].toInt() * 1000,
-                                                                  parser.isSet(QStringLiteral("online-updates")),
-                                                                  parser.isSet(QStringLiteral("offline-updates")),
-                                                                  parser.value(QStringLiteral("tooltip-title")),
-                                                                  parser.value(QStringLiteral("tooltip-subtitle")),
-                                                                  parser.value(QStringLiteral("icon")),
-                                                                  parser.value(QStringLiteral("overlay-icon")),
-                                                                  parser.value(QStringLiteral("attention-icon")),
-                                                                  parser.value(QStringLiteral("update-available-icon")));
+                                                                  actionScript,
+                                                                  timerSecond * 1000,
+                                                                  onlineUpdates,
+                                                                  offlineUpdates,
+                                                                  toolTipTitle,
+                                                                  toolTipSubTitle,
+                                                                  icon,
+                                                                  overlayIcon,
+                                                                  attentionIcon,
+                                                                  updateAvailableIcon);
 
     return app.exec();
 }

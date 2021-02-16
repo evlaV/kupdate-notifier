@@ -1,7 +1,7 @@
 #
 #  SPDX-License-Identifier: LGPL-2.1+
 #
-#  Copyright © 2020 Collabora Ltd.
+#  Copyright © 2020-2021 Collabora Ltd.
 #
 #  This file is part of kupdate-notifier.
 #
@@ -27,7 +27,7 @@ _kupdate-notifier()
     esac
 
     if [[ "$cur" == -* ]]; then
-        COMPREPLY=($(compgen -W "--help --help-all --online-updates --offline-updates --tooltip-title --tooltip-subtitle --icon --overlay-icon --attention-icon --update-available-icon" -- "$cur"))
+        COMPREPLY=($(compgen -W "--help --help-all --{,no-}online-updates --{,no-}offline-updates --tooltip-title --tooltip-subtitle --icon --overlay-icon --attention-icon --update-available-icon" -- "$cur"))
         return
     fi
 
