@@ -82,6 +82,11 @@ kupdatenotifierrc:
 	              --type string \
 	              "update-low"
 
+.PHONY: run
+run: PATH := $(CURDIR):$(PATH)
+run: kupdate-notifier
+	kupdate-notifier kupdate-notifier.action 3600
+
 .PHONY: install
 install: PREFIX ?= /usr/local
 install:
