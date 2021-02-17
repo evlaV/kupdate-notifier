@@ -152,14 +152,15 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     }
 
     if (not m_checkingForUpdates) {
-        if (not m_promptReboot and exitCode == 0) {
-            m_upToDate = true;
+        if (not m_promptReboot) {
+            m_upToDate = exitCode != 0;
             m_onlineUpdates.setIcon(QIcon::fromTheme(QStringLiteral("update-none")));
             m_onlineUpdates.setDisabled(m_upToDate);
-            m_onlineUpdates.setText(QString("Update completed!"));
+            if (m_upToDate)
+                m_onlineUpdates.setText(QString("Update completed!"));
+            else
+                m_onlineUpdates.setText(QString("Update failed!"));
             m_offlineUpdates.setDisabled(m_upToDate);
-        } else {
-            m_onlineUpdates.setText(QString("Update failed!"));
         }
 
         if (m_promptReboot and exitCode == 0)
@@ -227,10 +228,11 @@ void UpdateStatusNotifierItem::started()
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
 {
     if (not m_checkingForUpdates) {
-        if (newState == QProcess::NotRunning)
-            m_onlineUpdates.setText("Online updates");
-        else
-            m_onlineUpdates.setText(QString("Update started..."));
+        if (not m_promptReboot)
+            if (newState == QProcess::NotRunning)
+                m_onlineUpdates.setText("Online updates");
+            else
+                m_onlineUpdates.setText(QString("Update started..."));
         m_onlineUpdates.setDisabled(false);
         m_offlineUpdates.setDisabled(false);
         return;
