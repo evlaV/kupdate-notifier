@@ -47,7 +47,6 @@ public Q_SLOTS:
     void started();
     void stateChanged(QProcess::ProcessState newState);
 private:
-    void promptReboot();
     QString m_updateAvailableIcon;
     KStatusNotifierItem m_tray;
     QString m_output;
@@ -56,7 +55,7 @@ private:
     bool m_checkingForUpdates;
     QAction m_checkForUpdates;
     bool m_upToDate;
-    bool m_promptReboot;
+    bool m_isOnlineUpdates;
     QAction m_onlineUpdates;
     QAction m_offlineUpdates;
     QProcess m_process;

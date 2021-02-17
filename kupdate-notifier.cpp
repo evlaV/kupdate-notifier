@@ -19,9 +19,6 @@
 
 #include <QLabel>
 #include <QMenu>
-#include <QDBusMessage>
-#include <QDBusPendingCall>
-#include <QDBusConnection>
 #include <QCommandLineParser>
 #include <QApplication>
 
@@ -108,6 +105,7 @@ void UpdateStatusNotifierItem::checkForUpdates()
     }
 
     m_checkingForUpdates = true;
+    m_isOnlineUpdates = false;
     m_process.start(m_actionScript, QStringList() << "has-updates");
 }
 
@@ -117,7 +115,7 @@ void UpdateStatusNotifierItem::onlineUpdates()
         return;
 
     m_checkingForUpdates = false;
-    m_promptReboot = false;
+    m_isOnlineUpdates = true;
     m_process.start(m_actionScript, QStringList() << "online-updates");
 }
 
@@ -127,7 +125,7 @@ void UpdateStatusNotifierItem::offlineUpdates()
         return;
 
     m_checkingForUpdates = false;
-    m_promptReboot = true;
+    m_isOnlineUpdates = false;
     m_process.start(m_actionScript, QStringList() << "offline-updates");
 }
 
@@ -152,7 +150,7 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
     }
 
     if (not m_checkingForUpdates) {
-        if (not m_promptReboot) {
+        if (m_isOnlineUpdates) {
             m_upToDate = exitCode != 0;
             m_onlineUpdates.setIcon(QIcon::fromTheme(QStringLiteral("update-none")));
             m_onlineUpdates.setDisabled(m_upToDate);
@@ -163,8 +161,6 @@ void UpdateStatusNotifierItem::finished(int exitCode, QProcess::ExitStatus exitS
             m_offlineUpdates.setDisabled(m_upToDate);
         }
 
-        if (m_promptReboot and exitCode == 0)
-            promptReboot();
         return;
     }
 
@@ -198,7 +194,7 @@ void UpdateStatusNotifierItem::readyReadStandardOutput()
     QByteArray data = m_process.readAllStandardOutput();
     QString output = QString(data).trimmed().toLatin1().data();
     qInfo() << qPrintable(output);
-    if (m_promptReboot)
+    if (not m_checkingForUpdates and not m_isOnlineUpdates)
         return;
 
     if (m_checkingForUpdates) {
@@ -228,7 +224,7 @@ void UpdateStatusNotifierItem::started()
 void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
 {
     if (not m_checkingForUpdates) {
-        if (not m_promptReboot)
+        if (m_isOnlineUpdates)
             if (newState == QProcess::NotRunning)
                 m_onlineUpdates.setText("Online updates");
             else
@@ -248,15 +244,6 @@ void UpdateStatusNotifierItem::stateChanged(QProcess::ProcessState newState)
     m_checkForUpdates.setText("Check for updates");
     m_checkForUpdates.setIcon(QIcon::fromTheme(QStringLiteral("system-software-update")));
     m_timer.start(m_timerMilliSecond);
-}
-
-void UpdateStatusNotifierItem::promptReboot() {
-    QDBusConnection::sessionBus().asyncCall(
-        QDBusMessage::createMethodCall(QStringLiteral("org.kde.LogoutPrompt"),
-                                       QStringLiteral("/LogoutPrompt"),
-                                       QStringLiteral("org.kde.LogoutPrompt"),
-                                       QStringLiteral("promptReboot"))
-    );
 }
 
 int main(int argc, char **argv)

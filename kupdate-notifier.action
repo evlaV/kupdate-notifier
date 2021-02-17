@@ -29,6 +29,7 @@ has-updates)
 	;;
 offline-updates)
 	echo "Restart the system to update!"
+	qdbus org.kde.LogoutPrompt /LogoutPrompt promptReboot
 	exit 0
 	;;
 online-updates)
