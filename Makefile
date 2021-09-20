@@ -27,59 +27,6 @@ kupdate-notifier: override CXXFLAGS += -I /usr/include/KF5/KConfigCore
 kupdate-notifier: override LDLIBS += -lKF5Notifications
 kupdate-notifier: override LDLIBS += -lKF5ConfigCore
 
-.PHONY: kupdatenotifierrc
-kupdatenotifierrc:
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key ActionScript \
-	              --type string \
-	              kupdate-notifier.action
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key TimerSecond \
-	              --type integer \
-	              3600
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key OnlineUpdates \
-	              --type boolean \
-	              true
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key OfflineUpdates \
-	              --type boolean \
-	              false
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key ToolTipTitle \
-	              --type string \
-	              "KUpdate Notifier"
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key ToolTipSubTitle \
-	              --type string \
-	              "This is a test of the new systemtray specification"
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key Icon \
-	              --type string \
-	              "update-none"
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key OverlayIcon \
-	              --type string \
-	              "emblem-important"
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key AttentionIcon \
-	              --type string \
-	              "update-high"
-	kwriteconfig5 --file $(CURDIR)/$@ \
-	              --group General \
-	              --key AttentionIcon \
-	              --type string \
-	              "update-low"
-
 .PHONY: run
 run: PATH := $(CURDIR):$(PATH)
 run: kupdate-notifier
@@ -100,7 +47,7 @@ install:
 
 .PHONY: clean
 clean:
-	rm -f kupdate-notifier moc_kupdate-notifier.cpp kupdatenotifierrc
+	rm -f kupdate-notifier moc_kupdate-notifier.cpp
 
 moc_%.cpp: %.h
 	moc $(DEFINES) $(INCPATH) $< -o $@
