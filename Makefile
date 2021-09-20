@@ -15,13 +15,8 @@ all: kupdate-notifier
 
 kupdate-notifier: moc_kupdate-notifier.cpp
 kupdate-notifier: override CXXFLAGS += -fPIC
-kupdate-notifier: override CXXFLAGS += -I /usr/include/qt
-kupdate-notifier: override CXXFLAGS += -I /usr/include/qt/QtCore
-kupdate-notifier: override CXXFLAGS += -I /usr/include/qt/QtWidgets
-kupdate-notifier: override CXXFLAGS += -I /usr/include/qt/QtGui
-kupdate-notifier: override LDLIBS += -lQt5Core
-kupdate-notifier: override LDLIBS += -lQt5Widgets
-kupdate-notifier: override LDLIBS += -lQt5Gui
+kupdate-notifier: override CXXFLAGS += $$(pkg-config --cflags Qt5Core Qt5Widgets Qt5Gui)
+kupdate-notifier: override LDLIBS += $$(pkg-config --libs Qt5Core Qt5Widgets Qt5Gui)
 kupdate-notifier: override CXXFLAGS += -I /usr/include/KF5/KNotifications
 kupdate-notifier: override CXXFLAGS += -I /usr/include/KF5/KConfigCore
 kupdate-notifier: override LDLIBS += -lKF5Notifications
