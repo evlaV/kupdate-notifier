@@ -1,0 +1,10 @@
+[General]
+ActionScript=kupdate-notifier.action
+AttentionIcon=update-low
+Icon=update-none
+OfflineUpdates=false
+OnlineUpdates=true
+OverlayIcon=emblem-important
+TimerSecond=3600
+ToolTipSubTitle=This is a test of the new systemtray specification
+ToolTipTitle=KUpdate Notifier
