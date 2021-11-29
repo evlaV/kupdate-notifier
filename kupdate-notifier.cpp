@@ -17,13 +17,12 @@
 
 #include "kupdate-notifier.h"
 
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QDebug>
 #include <QLabel>
 #include <QMenu>
-#include <QCommandLineParser>
-#include <QApplication>
 #include <QSessionManager>
-
-#include <QDebug>
 
 #include <KConfig>
 #include <KConfigGroup>
