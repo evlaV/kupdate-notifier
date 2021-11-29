@@ -21,6 +21,7 @@
 #include <QMenu>
 #include <QCommandLineParser>
 #include <QApplication>
+#include <QSessionManager>
 
 #include <QDebug>
 
@@ -358,6 +359,13 @@ int main(int argc, char **argv)
                                                                   overlayIcon,
                                                                   attentionIcon,
                                                                   updateAvailableIcon);
+
+    auto disableSessionManagement = [](QSessionManager &sm) {
+        sm.setRestartHint(QSessionManager::RestartNever);
+    };
+
+    QObject::connect(&app, &QGuiApplication::commitDataRequest, disableSessionManagement);
+    QObject::connect(&app, &QGuiApplication::saveStateRequest, disableSessionManagement);
 
     return app.exec();
 }
