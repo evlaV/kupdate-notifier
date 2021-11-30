@@ -17,12 +17,12 @@
 
 #include "kupdate-notifier.h"
 
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QDebug>
 #include <QLabel>
 #include <QMenu>
-#include <QCommandLineParser>
-#include <QApplication>
-
-#include <QDebug>
+#include <QSessionManager>
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -358,6 +358,13 @@ int main(int argc, char **argv)
                                                                   overlayIcon,
                                                                   attentionIcon,
                                                                   updateAvailableIcon);
+
+    auto disableSessionManagement = [](QSessionManager &sm) {
+        sm.setRestartHint(QSessionManager::RestartNever);
+    };
+
+    QObject::connect(&app, &QGuiApplication::commitDataRequest, disableSessionManagement);
+    QObject::connect(&app, &QGuiApplication::saveStateRequest, disableSessionManagement);
 
     return app.exec();
 }
